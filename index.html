@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Sampel & Error (Slovin)</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #1f2937;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        h2 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: #6b7280;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+            margin-bottom: -2px;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.85rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #1d4ed8;
+        }
+
+        #result-area {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background-color: #eff6ff;
+            border-left: 4px solid var(--primary);
+            border-radius: 4px;
+            display: none;
+        }
+
+        .result-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            display: block;
+            margin-top: 0.25rem;
+        }
+
+        .note {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-top: 1rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Kalkulator Statistik</h2>
+    <h2>Penghitung Jumlah Sampel Dan Error</h2>
+
+    <div class="tabs">
+        <div class="tab active" onclick="switchMode('find-n')">Cari Jumlah Sampel</div>
+        <div class="tab" onclick="switchMode('find-e')">Cari Besar Error</div>
+    </div>
+
+    <form id="calcForm" onsubmit="calculate(event)">
+        <div class="form-group">
+            <label for="population">Jumlah Populasi ($N$)</label>
+            <input type="number" id="population" placeholder="Contoh: 1000" required min="1">
+        </div>
+
+        <div class="form-group" id="input-secondary-group">
+            <label for="secondary-input" id="secondary-label">Batas Kesalahan / Error (%)</label>
+            <input type="number" id="secondary-input" placeholder="Contoh: 5" required step="0.01" min="0">
+        </div>
+
+        <button type="submit" class="btn" id="btn-text">Hitung Sampel</button>
+    </form>
+
+    <div id="result-area">
+        <span id="result-label">Jumlah Sampel Minimal:</span>
+        <span class="result-value" id="result-output">0</span>
+    </div>
+
+    <p class="note">Perhitungan menggunakan Rumus Slovin: $n = N / (1 + Ne^2)$</p>
+</div>
+
+<script>
+    let mode = 'find-n'; // Default mode: Cari Sampel
+
+    function switchMode(selectedMode) {
+        mode = selectedMode;
+        const tabs = document.querySelectorAll('.tab');
+        const secondaryLabel = document.getElementById('secondary-label');
+        const secondaryInput = document.getElementById('secondary-input');
+        const btnText = document.getElementById('btn-text');
+        const resultArea = document.getElementById('result-area');
+
+        // Reset hasil
+        resultArea.style.display = 'none';
+        document.getElementById('calcForm').reset();
+
+        if (mode === 'find-n') {
+            // Mode Cari Sampel
+            tabs[0].classList.add('active');
+            tabs[1].classList.remove('active');
+            secondaryLabel.innerText = "Batas Kesalahan / Margin of Error (%)";
+            secondaryInput.placeholder = "Contoh: 5 (untuk 5%)";
+            btnText.innerText = "Hitung Sampel";
+        } else {
+            // Mode Cari Error
+            tabs[0].classList.remove('active');
+            tabs[1].classList.add('active');
+            secondaryLabel.innerText = "Jumlah Sampel ($n$)";
+            secondaryInput.placeholder = "Contoh: 100";
+            btnText.innerText = "Hitung Error";
+        }
+    }
+
+    function calculate(e) {
+        e.preventDefault(); // Mencegah reload halaman
+
+        const N = parseFloat(document.getElementById('population').value);
+        const val2 = parseFloat(document.getElementById('secondary-input').value);
+        const resultArea = document.getElementById('result-area');
+        const resultLabel = document.getElementById('result-label');
+        const resultOutput = document.getElementById('result-output');
+
+        if (!N || !val2) {
+            alert("Mohon isi semua kolom!");
+            return;
+        }
+
+        if (mode === 'find-n') {
+            // RUMUS 1: Mencari Sampel (n)
+            // Rumus Slovin: n = N / (1 + N * e^2)
+            
+            const errorPercent = val2; 
+            const errorDecimal = errorPercent / 100; // Ubah 5% jadi 0.05
+            
+            const denominator = 1 + (N * Math.pow(errorDecimal, 2));
+            const n = N / denominator;
+            
+            // Sampel harus dibulatkan ke atas (ceiling) karena tidak ada sampel pecahan (orang/barang)
+            const finalResult = Math.ceil(n);
+
+            resultLabel.innerText = `Untuk populasi ${N} dengan error ${errorPercent}%:`;
+            resultOutput.innerText = `${finalResult} Sampel`;
+
+        } else {
+            // RUMUS 2: Mencari Error (e)
+            // Turunan Slovin: e = sqrt( (N - n) / (N * n) )
+            // Atau e^2 = (1/n) - (1/N)
+            
+            const n = val2;
+
+            if (n >= N) {
+                alert("Jumlah sampel tidak boleh lebih besar atau sama dengan populasi!");
+                return;
+            }
+
+            // Hitung e
+            // e^2 = (1/n) - (1/N) -> tidak tepat untuk slovin murni, 
+            // Kita gunakan aljabar balik: n = N / (1 + Ne^2) 
+            // 1 + Ne^2 = N/n
+            // Ne^2 = (N/n) - 1
+            // e^2 = ((N/n) - 1) / N
+            
+            const term = (N / n) - 1;
+            const eSquared = term / N;
+            const e = Math.sqrt(eSquared);
+            
+            const errorPercent = (e * 100).toFixed(2); // Jadikan persen, ambil 2 desimal
+
+            resultLabel.innerText = `Untuk populasi ${N} dengan sampel ${n}:`;
+            resultOutput.innerText = `Error: ${errorPercent}%`;
+        }
+
+        resultArea.style.display = 'block';
+    }
+    
+    // Render MathJax/LaTeX logic for visual only (simple text replacement used above)
+</script>
+
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+</body>
+</html>
